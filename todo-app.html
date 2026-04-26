@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <title>To-Do List App</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-100 flex justify-center items-center h-screen">
+    <div class="bg-white rounded-lg shadow-lg p-6 w-96">
+        <h1 class="text-xl font-bold mb-4">To-Do List</h1>
+        <input id="taskInput" type="text" class="border rounded w-full p-2 mb-4" placeholder="Add a new task...">
+        <button id="addTaskBtn" class="bg-blue-500 text-white p-2 rounded w-full">Add Task</button>
+        <div id="taskList" class="mt-4"></div>
+    </div>
+
+    <script>
+        const taskInput = document.getElementById('taskInput');
+        const addTaskBtn = document.getElementById('addTaskBtn');
+        const taskList = document.getElementById('taskList');
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+        function renderTasks() {
+            taskList.innerHTML = '';
+            tasks.forEach((task, index) => {
+                const taskDiv = document.createElement('div');
+                taskDiv.className = 'flex justify-between items-center mb-2';
+                taskDiv.innerHTML = `<span>${task.name} (Priority: ${task.priority})</span> \n                    <button onclick="editTask(${index})" class="bg-yellow-500 text-white p-1 rounded mr-1">Edit</button>\n                    <button onclick="deleteTask(${index})" class="bg-red-500 text-white p-1 rounded">Delete</button>`;
+                taskList.appendChild(taskDiv);
+            });
+        }
+
+        function addTask() {
+            const name = taskInput.value;
+            const priority = prompt('Set task priority (1-5):');
+            if (name && priority) {
+                tasks.push({ name, priority });
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+                taskInput.value = '';
+                renderTasks();
+            }
+        }
+
+        function deleteTask(index) {
+            tasks.splice(index, 1);
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            renderTasks();
+        }
+
+        function editTask(index) {
+            const newName = prompt('Edit task:', tasks[index].name);
+            const newPriority = prompt('Edit task priority (1-5):', tasks[index].priority);
+            if (newName && newPriority) {
+                tasks[index] = { name: newName, priority: newPriority }; 
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+                renderTasks();
+            }
+        }
+
+        addTaskBtn.addEventListener('click', addTask);
+        renderTasks();
+    </script>
+</body>
+</html>
